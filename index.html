@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="横長のスクショや写真を切らずに1枚へ。ブラウザだけで画像を縦に並べる無料ツール。">
+<title>たてぱっく｜横長画像を縦にまとめる</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script></head>
+<body><header><span class="mark" aria-hidden="true">▤</span> たてぱっく <small>画像を切らずに、縦1枚。</small></header>
+<main><section class="intro"><p class="eyebrow">スクショ・写真用</p><h1>横長画像を、<br>まるごと縦に。</h1><p>複数の画像を上下に並べて、投稿しやすい1枚に。<br class="desktop">画像はこの端末内だけで処理します。</p></section>
+<div class="work"><section class="controls" aria-label="画像と設定">
+<div class="drop" id="drop"><label class="primary" for="files">＋ 画像を選ぶ</label><input id="files" class="sr" type="file" accept="image/*" multiple><p>またはここにドラッグ＆ドロップ</p></div>
+<ol id="list" aria-label="画像の並び順"></ol><p class="hint" id="help">選んだ順に並びます。矢印で並べ替えできます。</p>
+<fieldset><legend>仕上がり</legend><label>比率 <select id="ratio"><option value="fit">自動（画像に合わせる）</option><option value="4:5">4:5（縦長）</option><option value="3:4">3:4（縦長）</option><option value="1:1">1:1（正方形）</option></select></label><label>背景 <select id="bg"><option value="#ffffff">白</option><option value="#171717">黒</option><option value="#f1ebdc">生成り</option></select></label><label>間隔 <select id="gap"><option value="16">標準</option><option value="0">なし</option><option value="32">広め</option></select></label></fieldset>
+<p id="status" role="status" aria-live="polite"></p></section>
+<section class="preview" aria-labelledby="preview-title"><div class="previewbar"><h2 id="preview-title">プレビュー</h2><span id="size"></span></div><div class="stage"><p id="empty">画像を選ぶとここに出ます</p><canvas id="canvas" hidden aria-label="出力画像のプレビュー"></canvas></div><div class="actions"><button class="primary" id="save" disabled>PNGを保存</button><button id="share" type="button" hidden>画像を共有</button></div></section></div></main>
+<footer>アップロード不要 · ログイン不要</footer></body></html>
