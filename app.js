@@ -1,18 +1,63 @@
 import {layout} from './layout.mjs';
 const $=id=>document.getElementById(id);
 const assets=[],max=12,canvas=$('canvas'),ctx=canvas.getContext('2d');
-let busy=false;
+let busy=false,rendered=null,picking=false;
+const bg=$('bg'),customColor=$('custom-color'),pick=$('pick-color'),pickHelp=$('pick-help');
+const pixel=document.createElement('canvas');
+pixel.width=pixel.height=1;
+const sample=pixel.getContext('2d',{willReadFrequently:true});
+function stopPicking(restoreFocus=false){
+ picking=false;pick.setAttribute('aria-pressed','false');
+ canvas.classList.remove('sampling');canvas.tabIndex=-1;
+ pickHelp.textContent=assets.length?'プレビューの画像をタップして背景色を選べます。':'画像を追加すると、プレビューから色を選べます。';
+ if(restoreFocus&&!pick.disabled)pick.focus({preventScroll:true});
+}
+function setCustom(value){
+ customColor.value=value;bg.value='custom';draw();
+}
+pick.onclick=()=>{
+ if(picking){stopPicking();return}
+ if(!rendered||busy)return;
+ picking=true;pick.setAttribute('aria-pressed','true');
+ canvas.classList.add('sampling');canvas.tabIndex=0;
+ pickHelp.textContent='プレビューで使いたい画像の色を選んでください。';
+ setStatus('プレビューの画像をタップ。Escでキャンセル。');
+ if(matchMedia('(max-width: 650px)').matches)canvas.scrollIntoView({block:'center'});
+ canvas.focus({preventScroll:true});
+};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&picking){stopPicking(true);setStatus('色の選択をキャンセルしました。')}
+});
+canvas.addEventListener('click',e=>{
+ if(!picking||!rendered)return;
+ const box=canvas.getBoundingClientRect();
+ const x=(e.clientX-box.left)*canvas.width/box.width;
+ const y=(e.clientY-box.top)*canvas.height/box.height;
+ const i=rendered.rects.findIndex(r=>x>=r.x&&y>=r.y&&x<r.x+r.width&&y<r.y+r.height);
+ if(i<0){setStatus('余白ではなく、画像の中を選んでください。');return}
+ const r=rendered.rects[i],a=assets[i];
+ const sx=Math.floor((x-r.x)*a.width/r.width),sy=Math.floor((y-r.y)*a.height/r.height);
+ sample.clearRect(0,0,1,1);
+ sample.drawImage(a.img,sx,sy,1,1,0,0,1,1);
+ const [red,green,blue,alpha]=sample.getImageData(0,0,1,1).data;
+ if(!alpha){setStatus('透けていない場所の色を選んでください。');return}
+ const hex='#'+[red,green,blue].map(n=>n.toString(16).padStart(2,'0')).join('');
+ stopPicking();setCustom(hex);setStatus(`背景を ${hex.toUpperCase()} に変更しました。`);
+});
+customColor.oninput=()=>{if(picking)stopPicking();setCustom(customColor.value)};
+bg.onchange=()=>{if(picking)stopPicking();draw()};
 const shareButton=$('share');
 shareButton.hidden=typeof navigator.canShare!=='function'||typeof navigator.share!=='function';
 function setStatus(t){$('status').textContent=t}
 function draw(){
- const out=layout(assets,{ratio:$('ratio').value,gap:+$('gap').value});
+ const out=rendered=layout(assets,{ratio:$('ratio').value,gap:+$('gap').value});
+ pick.disabled=!out||busy;if(!picking||pick.disabled)stopPicking();
  canvas.hidden=!out;$('empty').hidden=!!out;
  $('save').disabled=shareButton.disabled=!out||busy;
  $('size').textContent=out?`${out.width} × ${out.height}`:'';
  if(!out){canvas.width=1;canvas.height=1;return}
  canvas.width=out.width;canvas.height=out.height;
- ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,out.width,out.height);
+ ctx.fillStyle=bg.value==='custom'?customColor.value:bg.value;ctx.fillRect(0,0,out.width,out.height);
  ctx.imageSmoothingQuality='high';
  out.rects.forEach((r,i)=>ctx.drawImage(assets[i].img,r.x,r.y,r.width,r.height));
 }
@@ -49,7 +94,7 @@ async function add(files){
 $('files').onchange=e=>{add([...e.target.files]);e.target.value=''};
 for(const ev of ['dragenter','dragover'])$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over')});
 for(const ev of ['dragleave','drop'])$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over');if(ev==='drop')add([...e.dataTransfer.files])});
-for(const id of ['ratio','gap','bg'])$(id).onchange=draw;
+for(const id of ['ratio','gap'])$(id).onchange=draw;
 const filename='tatepack.png';
 let shareFile=null,generation=0;
 function refreshShare(){const current=++generation;shareFile=null;
