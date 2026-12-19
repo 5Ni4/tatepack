@@ -7,3 +7,11 @@
 #pick-color[aria-pressed=true]{color:#2544ab;background:#e9efff;border-color:#7591ff}
 .color-help{margin:0;padding-inline-start:52px;color:var(--muted);font-size:.78rem}
 canvas.sampling{cursor:crosshair;outline:2px solid #5275e0;outline-offset:2px}
+
+.pattern-setting{display:grid;gap:5px;border-top:1px solid var(--line);padding-top:9px}
+.pattern-setting>span{font-size:.87rem}
+.pattern-options{display:flex;flex-wrap:wrap;gap:6px}
+.pattern-options button{font-size:.83rem;padding-inline:9px}
+.pattern-options button:hover{background:#f2f5ff}
+.pattern-options button[aria-pressed=true]{border-color:#7591ff;background:#e9efff;color:#2544ab;font-weight:700}
+.pattern-help{margin:0;color:var(--muted);font-size:.78rem}

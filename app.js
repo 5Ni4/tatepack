@@ -1,7 +1,8 @@
 import {layout} from './layout.mjs';
+import {renderBackground} from './background.mjs';
 const $=id=>document.getElementById(id);
 const assets=[],max=12,canvas=$('canvas'),ctx=canvas.getContext('2d');
-let busy=false,rendered=null,picking=false;
+let busy=false,rendered=null,picking=false,pattern='solid';
 const bg=$('bg'),customColor=$('custom-color'),pick=$('pick-color'),pickHelp=$('pick-help');
 const pixel=document.createElement('canvas');
 pixel.width=pixel.height=1;
@@ -46,6 +47,13 @@ canvas.addEventListener('click',e=>{
 });
 customColor.oninput=()=>{if(picking)stopPicking();setCustom(customColor.value)};
 bg.onchange=()=>{if(picking)stopPicking();draw()};
+const patternButtons=[...document.querySelectorAll('[data-pattern]')];
+patternButtons.forEach(button=>button.onclick=()=>{
+ if(picking)stopPicking();
+ pattern=button.dataset.pattern;
+ patternButtons.forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+ draw();
+});
 const shareButton=$('share');
 shareButton.hidden=typeof navigator.canShare!=='function'||typeof navigator.share!=='function';
 function setStatus(t){$('status').textContent=t}
@@ -57,7 +65,7 @@ function draw(){
  $('size').textContent=out?`${out.width} × ${out.height}`:'';
  if(!out){canvas.width=1;canvas.height=1;return}
  canvas.width=out.width;canvas.height=out.height;
- ctx.fillStyle=bg.value==='custom'?customColor.value:bg.value;ctx.fillRect(0,0,out.width,out.height);
+ renderBackground(ctx,out.width,out.height,bg.value==='custom'?customColor.value:bg.value,pattern);
  ctx.imageSmoothingQuality='high';
  out.rects.forEach((r,i)=>ctx.drawImage(assets[i].img,r.x,r.y,r.width,r.height));
 }
